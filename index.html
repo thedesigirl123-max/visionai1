@@ -120,7 +120,7 @@ image.addEventListener("change", function() {
   }
 });
 
-function generate() {
+async function generate() {
   const prompt = document.getElementById("prompt").value.trim();
   const status = document.getElementById("status");
 
@@ -129,8 +129,23 @@ function generate() {
     return;
   }
 
-  status.textContent =
-    "Your prompt is ready! AI video generation will be connected soon.";
+  status.textContent = "Sending your prompt...";
+
+  try {
+    const response = await fetch("/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+
+    status.textContent = data.message || data.error || "Request completed.";
+  } catch (error) {
+    status.textContent = "Something went wrong. Please try again.";
+  }
 }
 </script>
 </body>
